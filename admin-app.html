@@ -318,7 +318,15 @@ function renderAudit(){
   el.innerHTML = logs.slice(0,15).map(l=>'<div style="padding:5px 0;border-bottom:1px solid var(--line)"><b style="color:var(--ink)">'+esc(l.action)+'</b> <span>'+esc(l.detail||'')+'</span><br><span style="color:var(--mut)">'+esc(l.actor)+' · '+new Date(l.at).toLocaleString('en-GB')+'</span></div>').join('') || 'No audit events yet.';
 }
 // login
+function ensureSeed(){
+  let us=users(), pw=passwords(); let changed=false;
+  const mk=(email,name,role,password)=>{ const id='usr_'+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4); pw[id]=demoHash(password); return {id,fullName:name,email,role,avatarColor:'#2f7bff',createdAt:Date.now()-1209600000,language:'en',theme:'dark',timezone:'Asia/Dhaka',currency:'USD',emailVerified:role==='admin'}; };
+  if(!us.find(u=>u.email==='admin@bdtrading.demo')){ us.push(mk('admin@bdtrading.demo','BD Trading Admin','admin','admin1234')); changed=true; }
+  if(!us.find(u=>u.email==='demo@bdtrading.demo')){ us.push(mk('demo@bdtrading.demo','Demo Trader','user','demo1234')); changed=true; }
+  if(changed){ write('bdt_users_v1',us); write('bdt_passwords_v1',pw); }
+}
 function tryLogin(){
+  ensureSeed();
   const email=$('liEmail').value.trim().toLowerCase(), pass=$('liPass').value;
   const u=users().find(x=>x.email===email && x.role==='admin' && !x.suspended);
   const err=$('liErr');
