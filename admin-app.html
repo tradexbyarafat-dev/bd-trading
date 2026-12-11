@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#04070f" />
+<title>BD Admin</title>
+<link rel="manifest" href="/manifest-admin.webmanifest" />
+<link rel="icon" href="/icon-512.svg" />
+<style>
+  :root{--bg:#04070f;--panel:#0a1222;--panel2:#0e1830;--line:#1a2947;--ink:#eef3ff;--mut:#8fa3c4;--grn:#22c55e;--grn2:#16a34a;--red:#f0444f;--gold:#f5b942}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding-bottom:76px}
+  button{font-family:inherit;cursor:pointer}
+  .hdr{position:sticky;top:0;z-index:20;background:rgba(4,7,15,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;align-items:center;gap:10px}
+  .hdr .t{font-weight:900;font-size:18px}
+  .hdr .t span:first-child{background:linear-gradient(180deg,#fff,#9fb0c3);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hdr .t span:last-child{background:linear-gradient(180deg,#5cff9d,#0da96c);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .badge{background:var(--red);color:#fff;font-size:11px;font-weight:800;border-radius:99px;padding:1px 7px}
+  .wrap{max-width:640px;margin:0 auto;padding:14px 14px 24px}
+  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+  .h{font-weight:800;font-size:16px;margin:0 0 4px}
+  .s{color:var(--mut);font-size:12.5px;line-height:1.5}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .stat{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px}
+  .stat .l{font-size:10px;font-weight:800;letter-spacing:.08em;color:var(--mut);text-transform:uppercase}
+  .stat .v{font-size:20px;font-weight:900;margin-top:3px;font-variant-numeric:tabular-nums}
+  .btn{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:10px;padding:9px 14px;font-weight:700;font-size:13px}
+  .btn:active{transform:scale(.97)}
+  .btn-g{background:linear-gradient(135deg,var(--grn),var(--grn2));color:#04120a;border:none}
+  .btn-r{background:transparent;border-color:#5b2733;color:#ff8a94}
+  .btn-sm{padding:6px 10px;font-size:12px;border-radius:8px}
+  .field{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:11px 12px;font-size:14px;margin-bottom:8px}
+  .field:focus{outline:none;border-color:var(--grn)}
+  label.lb{display:block;font-size:12px;font-weight:700;margin:10px 0 4px}
+  .row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:none}
+  .grow{flex:1;min-width:0}
+  .avatar{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;flex-shrink:0}
+  .pill{font-size:10px;font-weight:800;padding:2px 8px;border-radius:99px}
+  .tabs{position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(7,13,26,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex}
+  .tabs button{flex:1;background:none;border:none;color:var(--mut);padding:8px 2px 10px;font-size:10px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+  .tabs button.on{color:var(--grn)}
+  .tabs .bdg{position:absolute;top:3px;right:calc(50% - 18px);background:var(--red);color:#fff;font-size:9px;font-weight:800;border-radius:99px;padding:0 5px;line-height:15px}
+  .tabs svg{width:21px;height:21px}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;z-index:60;background:#0da96c;color:#04120a;font-weight:800;font-size:13px;padding:10px 18px;border-radius:99px;box-shadow:0 10px 30px rgba(0,0,0,.5);display:none}
+  .switch{width:48px;height:27px;border-radius:99px;background:#39465c;position:relative;border:none;flex-shrink:0}
+  .switch i{position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:.15s}
+  .switch.on{background:var(--gold)} .switch.on i{left:24px}
+  .logo{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
+  input[type=range]{width:100%;accent-color:#16c784}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<div id="loginView" class="wrap hidden" style="padding-top:48px">
+  <div style="display:flex;justify-content:center;margin-bottom:14px">
+    <svg width="150" height="104" viewBox="0 0 145 100"><ellipse cx="72" cy="52" rx="64" ry="30" transform="rotate(-14 72 52)" stroke="#16c784" stroke-width="4.5" fill="none"/><path d="M18 78 V28 a4 4 0 0 1 4-4 h22 c9 0 15 5 15 12 c0 4-2 7-5 9 5 2 8 6 8 11 c0 8-6 13-15 13 H22 a4 4 0 0 1-4-4 Z M32 37 v8 h11 c2.5 0 4-1.4 4-4 s-1.5-4-4-4 Z M32 54 v9 h13 c3 0 5-1.8 5-4.5 S48 54 45 54 Z" fill="#d9e3f0"/><path d="M66 78 V28 a4 4 0 0 1 4-4 h14 c17 0 28 12 28 27 s-11 27-28 27 H70 a4 4 0 0 1-4-4 Z M80 38 v26 h4 c8 0 13-5.5 13-13 s-5-13-13-13 Z" fill="#17c964"/><path d="M14 74 C48 62 88 44 122 16" stroke="#22e07a" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M104 12 L128 10 L122 34 L114 22 C110 17 107 14 104 12 Z" fill="#22e07a"/></svg>
+  </div>
+  <div class="card">
+    <div class="h">BD Admin Login</div>
+    <p class="s">Admin email + password বসান (demo: admin@bdtrading.demo)</p>
+    <div style="height:10px"></div>
+    <input id="liEmail" class="field" type="email" placeholder="admin@bdtrading.demo" autocomplete="username">
+    <input id="liPass" class="field" type="password" placeholder="Password" autocomplete="current-password">
+    <p id="liErr" style="display:none;color:#ff8a94;font-size:13px;font-weight:700;margin:4px 0 8px"></p>
+    <button id="liBtn" class="btn btn-g" style="width:100%;padding:12px">Login</button>
+  </div>
+</div>
+
+<div id="appView" class="hidden">
+  <div class="hdr">
+    <svg width="46" height="32" viewBox="0 0 145 100"><ellipse cx="72" cy="52" rx="64" ry="30" transform="rotate(-14 72 52)" stroke="#16c784" stroke-width="5" fill="none"/><path d="M18 78 V28 a4 4 0 0 1 4-4 h22 c9 0 15 5 15 12 c0 4-2 7-5 9 5 2 8 6 8 11 c0 8-6 13-15 13 H22 a4 4 0 0 1-4-4 Z M32 37 v8 h11 c2.5 0 4-1.4 4-4 s-1.5-4-4-4 Z M32 54 v9 h13 c3 0 5-1.8 5-4.5 S48 54 45 54 Z" fill="#d9e3f0"/><path d="M66 78 V28 a4 4 0 0 1 4-4 h14 c17 0 28 12 28 27 s-11 27-28 27 H70 a4 4 0 0 1-4-4 Z M80 38 v26 h4 c8 0 13-5.5 13-13 s-5-13-13-13 Z" fill="#17c964"/><path d="M14 74 C48 62 88 44 122 16" stroke="#22e07a" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M104 12 L128 10 L122 34 L114 22 C110 17 107 14 104 12 Z" fill="#22e07a"/></svg>
+    <div class="t"><span>BD</span> <span>ADMIN</span></div>
+    <div style="flex:1"></div>
+    <span id="pendingBadge" class="badge hidden">0</span>
+    <button id="logoutBtn" class="btn btn-sm">Logout</button>
+  </div>
+  <div class="wrap">
+    <section id="tab-home">
+      <div class="grid2" id="statGrid"></div>
+      <div class="card" id="pendingCard"></div>
+      <div class="card">
+        <div class="h">Quick actions</div>
+        <div class="grid2" style="margin-top:10px">
+          <button class="btn" onclick="go('approvals')">✅ Approvals review</button>
+          <button class="btn" onclick="go('payments')">💳 Payment numbers</button>
+          <button class="btn" onclick="go('users')">👥 Users</button>
+          <button class="btn" onclick="go('more')">⚙️ Broadcast / Settings</button>
+        </div>
+        <button class="btn btn-g" style="width:100%;margin-top:10px" onclick="location.href='/trade'">📈 Open Trading Site</button>
+      </div>
+      <div class="card">
+        <div class="h">API &amp; Feed status</div>
+        <div id="apiStatus" class="s">Checking…</div>
+      </div>
+    </section>
+
+    <section id="tab-approvals" class="hidden">
+      <div class="card"><div class="h">Deposit approvals</div><p class="s">Verify TxID on-chain/in your wallet, then approve. Credit goes to real balance instantly.</p><div id="depList"></div></div>
+      <div class="card"><div class="h">Withdrawals</div><p class="s">Pay user manually first, then tap PAID. Reject = auto-refund to real balance.</p><div id="wdList"></div></div>
+    </section>
+
+    <section id="tab-payments" class="hidden">
+      <div class="card">
+        <div class="h">Payment destinations</div>
+        <p class="s">Deposit page (step 2) shows these to users. Demo build: saved on this device.</p>
+        <label class="lb">bKash number (Send Money)</label><input id="payBkash" class="field num" inputmode="tel" placeholder="01XXXXXXXXX">
+        <label class="lb">Nagad number (Send Money)</label><input id="payNagad" class="field num" inputmode="tel" placeholder="01XXXXXXXXX">
+        <label class="lb">Rocket number (Send Money)</label><input id="payRocket" class="field num" inputmode="tel" placeholder="01XXXXXXXXX">
+        <label class="lb">Binance QR image URL</label><input id="payQr" class="field" placeholder="https://…">
+        <label class="lb">Binance address / UID</label><input id="payAddr" class="field num" placeholder="0x…">
+        <button class="btn btn-g" style="width:100%;margin-top:8px" onclick="savePayments()">Save destinations</button>
+      </div>
+    </section>
+
+    <section id="tab-users" class="hidden">
+      <div class="card"><div class="h">Users</div><div id="userList"></div></div>
+    </section>
+
+    <section id="tab-more" class="hidden">
+      <div class="card">
+        <div class="h">Broadcast announcement</div>
+        <p class="s">সব user-এর কাছে system notification যাবে।</p>
+        <input id="bcTitle" class="field" placeholder="Title / শিরোনাম">
+        <textarea id="bcBody" class="field" rows="3" placeholder="Message / বার্তা"></textarea>
+        <button class="btn btn-g" style="width:100%" onclick="broadcast()">Send to all users</button>
+      </div>
+      <div class="card">
+        <div class="h">Maintenance mode</div>
+        <p class="s">ON থাকলে সাইটে সতর্কতা banner দেখাবে এবং নতুন trade বন্ধ থাকবে (admin বাদে)।</p>
+        <div class="row"><span class="grow" id="maintLabel">OFF</span><button id="maintSwitch" class="switch" onclick="toggleMaint()"><i></i></button></div>
+      </div>
+      <div class="card">
+        <div class="h">Payout rates (global default)</div>
+        <label class="lb">Real Market: <b id="prVal"></b></label><input id="prRange" type="range" min="50" max="95" oninput="document.getElementById('prVal').textContent=this.value+'%'">
+        <label class="lb">OTC: <b id="poVal"></b></label><input id="poRange" type="range" min="50" max="95" oninput="document.getElementById('poVal').textContent=this.value+'%'">
+        <button class="btn btn-g" style="width:100%;margin-top:8px" onclick="savePayouts()">Save &amp; apply to all users</button>
+        <p class="s" style="margin-top:6px">Settled trades কখনো বদলায় না — শুধু ভবিষ্যৎ trade-এ প্রযোজ্য।</p>
+      </div>
+      <div class="card"><div class="h">Audit log</div><div id="auditList" class="s"></div></div>
+    </section>
+  </div>
+  <nav class="tabs">
+    <button data-tab="home" class="on" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a2 2 0 0 1-2 2h-4v-7h-6v7H5a2 2 0 0 1-2-2z"/></svg>Home</button>
+    <button data-tab="approvals" onclick="go('approvals')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Approvals<span id="tabBadge" class="bdg hidden">0</span></button>
+    <button data-tab="payments" onclick="go('payments')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Payments</button>
+    <button data-tab="users" onclick="go('users')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Users</button>
+    <button data-tab="more" onclick="go('more')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>More</button>
+  </nav>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const read = (k, fb) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch(e){ return fb; } };
+const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
+const uid = p => p + Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-4);
+function demoHash(s){ let h=5381; for(let i=0;i<s.length;i++) h=((h<<5)+h+s.charCodeAt(i))>>>0; return 'h'+h.toString(36); }
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.style.display='block'; setTimeout(()=>t.style.display='none',2200); }
+function audit(action, detail){ const a=read('bdt_audit_v1',[]); a.unshift({id:uid('log_'),actor:sessionStorage.getItem('bdt_admin_app')||'admin',action,detail:detail||'',at:Date.now()}); write('bdt_audit_v1', a.slice(0,400)); }
+function users(){ return read('bdt_users_v1',[]); }
+function passwords(){ return read('bdt_passwords_v1',{}); }
+function stateOf(id){ const d={balance:10000,realBalance:0,startingBalance:10000,trades:[],wallet:[],positions:[],deposits:[],withdrawals:[],watchlist:[],notifications:[],tickets:[],payoutRateReal:85,payoutRateOtc:85,notifPrefs:{trade:true,security:true,system:true,account:true}}; const s=read('bdt_state_'+id,null); return s? Object.assign({},d,s) : d; }
+function saveState(id,st){ write('bdt_state_'+id, st); }
+function allStates(){ return users().map(u=>({user:u,state:stateOf(u.id)})); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function money(usd){ return '$' + Number(usd||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function go(tab){
+  ['home','approvals','payments','users','more'].forEach(t=>{ $('tab-'+t).classList.toggle('hidden', t!==tab); });
+  document.querySelectorAll('.tabs button[data-tab]').forEach(b=>b.classList.toggle('on', b.dataset.tab===tab));
+  window.scrollTo(0,0);
+  if(tab==='home') renderHome(); if(tab==='approvals') renderApprovals(); if(tab==='users') renderUsers(); if(tab==='more') renderMore();
+}
+function pendingCounts(){
+  let dep=0, wd=0, openTickets=0;
+  allStates().forEach(({state})=>{ dep+=state.deposits.filter(d=>d.status==='pending').length; wd+=state.withdrawals.filter(w=>w.status==='pending').length; openTickets+=state.tickets.filter(t=>t.status==='open').length; });
+  return {dep, wd, openTickets, total: dep+wd};
+}
+function renderHome(){
+  const all=allStates(); const trades=all.reduce((s,x)=>s+x.state.trades.length,0);
+  const ranks=all.map(x=>({u:x.user, net:x.state.trades.reduce((s,t)=>s+(t.pnl||0),0)})).sort((a,b)=>b.net-a.net);
+  $('statGrid').innerHTML =
+    '<div class="stat"><div class="l">Users</div><div class="v">'+all.length+'</div></div>' +
+    '<div class="stat"><div class="l">Demo trades</div><div class="v">'+trades+'</div></div>' +
+    '<div class="stat"><div class="l">Pending deposits</div><div class="v" style="color:var(--gold)">'+pendingCounts().dep+'</div></div>' +
+    '<div class="stat"><div class="l">Pending withdraws</div><div class="v" style="color:var(--gold)">'+pendingCounts().wd+'</div></div>';
+  const pc=pendingCounts();
+  $('pendingCard').innerHTML = pc.total>0
+    ? '<div class="h" style="color:var(--gold)">⚠ '+pc.total+' approval(s) waiting</div><p class="s">'+pc.dep+' deposit · '+pc.wd+' withdraw · '+pc.openTickets+' support tickets</p><button class="btn btn-g" style="margin-top:8px" onclick="go(\'approvals\')">Review now ↓</button>'
+    : '<div class="h">All clear ✅</div><p class="s">কোনো pending deposit/withdraw নেই। নতুন request এলেই এখানে badge দেখাবে।</p>';
+  const b=$('pendingBadge'); b.textContent=pc.total; b.classList.toggle('hidden', pc.total===0);
+  const tb=$('tabBadge'); tb.textContent=pc.total; tb.classList.toggle('hidden', pc.total===0);
+  $('apiStatus').textContent='Checking feeds…';
+  Promise.allSettled([
+    fetch('https://biquote.io/health').then(r=>r.json()).then(d=>('Biquote: '+(d.status||'ok'))).catch(()=> 'Biquote: unreachable'),
+    fetch('/otc-api/v1/health').then(r=>r.json()).then(d=>('OTCFeed proxy: '+(d.ok?'OK (lag '+d.lag_seconds+'s)':'check'))).catch(()=> 'OTCFeed proxy: unreachable (use local server or deploy)')
+  ]).then(rs=>{ $('apiStatus').textContent = rs.map(r=>r.status==='fulfilled'?r.value:'error').join(' · '); });
+  renderAudit();
+}
+function renderApprovals(){
+  const depHtml = allStates().flatMap(({user,state})=>state.deposits.map(d=>({d,user})))
+    .sort((a,b)=>b.d.at-a.d.at)
+    .map(({d,user})=>'<div class="row"><div class="grow"><b>'+esc(d.method)+'</b> <span class="num" style="color:var(--up)">'+money(d.amount)+'</span><div class="s">'+esc(user.fullName)+' · '+esc(user.email)+'<br>Ref: <span class="num">'+esc(d.ref)+'</span></div></div>' +
+      (d.status==='pending'
+        ? '<button class="btn btn-sm btn-g" onclick="approveDep(\''+user.id+'\',\''+d.id+'\')">Approve</button> <button class="btn btn-sm btn-r" onclick="rejectDep(\''+user.id+'\',\''+d.id+'\')">Reject</button>'
+        : '<span class="pill" style="background:var(--panel3);color:'+(d.status==='approved'?'var(--up)':'var(--red)')+'">'+d.status.toUpperCase()+'</span>') +
+      '</div>').join('') || '<p class="s">No deposit requests.</p>';
+  $('depList').innerHTML = depHtml;
+  const wdHtml = allStates().flatMap(({user,state})=>state.withdrawals.map(w=>({w,user})))
+    .sort((a,b)=>b.w.at-a.w.at)
+    .map(({w,user})=>'<div class="row"><div class="grow"><b>'+esc(w.method)+'</b> <span class="num" style="color:var(--brand2)">'+money(w.amount)+'</span><div class="s">'+esc(user.fullName)+' · '+esc(user.email)+'<br>To: <span class="num">'+esc(w.destination)+'</span></div></div>' +
+      (w.status==='pending'
+        ? '<button class="btn btn-sm btn-g" onclick="payWd(\''+user.id+'\',\''+w.id+'\')">PAID</button> <button class="btn btn-sm btn-r" onclick="rejectWd(\''+user.id+'\',\''+w.id+'\')">Refund</button>'
+        : '<span class="pill" style="background:var(--panel3);color:'+(w.status==='paid'?'var(--up)':'var(--red)')+'">'+w.status.toUpperCase()+'</span>') +
+      '</div>').join('') || '<p class="s">No withdrawal requests.</p>';
+  $('wdList').innerHTML = wdHtml;
+}
+function notify(uidv, kind, tEn, tBn, bEn, bBn){ return {id:uid('nt_'),userId:uidv,kind,titleEn:tEn,titleBn:tBn,bodyEn:bEn,bodyBn:bBn,at:Date.now(),read:false}; }
+function approveDep(userId, reqId){
+  const st=stateOf(userId); const req=st.deposits.find(d=>d.id===reqId); if(!req||req.status!=='pending') return;
+  const balAfter=+(st.realBalance+req.amount).toFixed(2);
+  st.deposits=st.deposits.map(d=>d.id===reqId?{...d,status:'approved',processedAt:Date.now()}:d);
+  st.realBalance=balAfter;
+  st.wallet.unshift({id:uid('tx_'),userId,account:'real',kind:'credit',labelEn:'Real deposit approved ('+req.method+')',labelBn:'Real ডিপোজিট অনুমোদিত ('+req.method+')',amount:req.amount,balanceAfter:balAfter,at:Date.now(),refTradeId:req.id});
+  st.notifications.unshift(notify(userId,'account','Deposit approved — real balance credited','ডিপোজিট অনুমোদিত — real balance-এ জমা হয়েছে','Your '+req.method+' deposit of $'+req.amount+' has been credited.','আপনার '+req.method+' deposit $'+req.amount+' real balance-এ জমা হয়েছে।'));
+  saveState(userId,st); audit('deposit approved','$'+req.amount+' '+req.method); toast('Deposit approved ✅'); renderApprovals(); renderHome();
+}
+function rejectDep(userId, reqId){
+  const st=stateOf(userId); const req=st.deposits.find(d=>d.id===reqId); if(!req||req.status!=='pending') return;
+  st.deposits=st.deposits.map(d=>d.id===reqId?{...d,status:'rejected',processedAt:Date.now()}:d);
+  st.notifications.unshift(notify(userId,'account','Deposit rejected','ডিপোজিট বাতিল হয়েছে','Your deposit could not be verified. Contact support.','আপনার deposit যাচাই করা যায়নি। Support-এ যোগাযোগ করুন।'));
+  saveState(userId,st); audit('deposit rejected',req.id); toast('Deposit rejected'); renderApprovals(); renderHome();
+}
+function payWd(userId, reqId){
+  const st=stateOf(userId); const req=st.withdrawals.find(w=>w.id===reqId); if(!req||req.status!=='pending') return;
+  st.withdrawals=st.withdrawals.map(w=>w.id===reqId?{...w,status:'paid',processedAt:Date.now()}:w);
+  st.notifications.unshift(notify(userId,'account','Withdrawal paid','উইথড্রল পরিশোধ হয়েছে','$'+req.amount+' via '+req.method+' has been paid.','আপনার $'+req.amount+' পরিশোধ করা হয়েছে।'));
+  saveState(userId,st); audit('withdrawal paid','$'+req.amount+' '+req.method); toast('Marked PAID ✅'); renderApprovals(); renderHome();
+}
+function rejectWd(userId, reqId){
+  const st=stateOf(userId); const req=st.withdrawals.find(w=>w.id===reqId); if(!req||req.status!=='pending') return;
+  const balAfter=+(st.realBalance+req.amount).toFixed(2);
+  st.withdrawals=st.withdrawals.map(w=>w.id===reqId?{...w,status:'rejected',processedAt:Date.now()}:w);
+  st.realBalance=balAfter;
+  st.wallet.unshift({id:uid('tx_'),userId,account:'real',kind:'credit',labelEn:'Withdrawal rejected — refund ('+req.method+')',labelBn:'উইথড্রল বাতিল — রিফান্ড ('+req.method+')',amount:req.amount,balanceAfter:balAfter,at:Date.now(),refTradeId:req.id});
+  st.notifications.unshift(notify(userId,'account','Withdrawal rejected — refunded','উইথড্রল বাতিল — রিফান্ড হয়েছে','$'+req.amount+' returned to your real balance.','$'+req.amount+' real balance-এ ফেরত দেওয়া হয়েছে।'));
+  saveState(userId,st); audit('withdrawal rejected (refunded)',req.id); toast('Refunded'); renderApprovals(); renderHome();
+}
+function renderUsers(){
+  $('userList').innerHTML = users().map(u=>{
+    const st=stateOf(u.id);
+    const initials=(u.fullName||'U').split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase();
+    return '<div class="row"><div class="avatar" style="background:'+esc(u.avatarColor||'#2f7bff')+'">'+esc(initials)+'</div>' +
+      '<div class="grow"><b>'+esc(u.fullName)+'</b> '+(u.role==='admin'?'<span class="pill" style="background:#3a2f10;color:var(--gold)">ADMIN</span>':'')+(u.suspended?' <span class="pill" style="background:#3a1518;color:#ff8a94">SUSPENDED</span>':'')+
+      '<div class="s">'+esc(u.email)+'<br>Demo '+money(st.balance)+' · Real '+money(st.realBalance)+' · '+st.trades.length+' trades</div></div>' +
+      '<button class="btn btn-sm" onclick="toggleSuspend(\''+u.id+'\')" style="color:'+(u.suspended?'var(--up)':'#ff8a94')+'">'+(u.suspended?'Activate':'Suspend')+'</button>' +
+      '<button class="btn btn-sm" style="color:var(--gold)" onclick="resetDemo(\''+u.id+'\')">$10k Reset</button></div>';
+  }).join('') || '<p class="s">No users yet.</p>';
+}
+function toggleSuspend(id){
+  const me=sessionStorage.getItem('bdt_admin_app');
+  const list=users(); const u=list.find(x=>x.id===id); if(!u||u.email===me) return;
+  u.suspended=!u.suspended; write('bdt_users_v1',list);
+  audit(u.suspended?'account suspended':'account activated', u.email);
+  toast(u.suspended?'Suspended':'Activated'); renderUsers();
+}
+function resetDemo(id){
+  const st=stateOf(id); const diff=+(10000-st.balance).toFixed(2);
+  st.balance=10000;
+  st.wallet.unshift({id:uid('tx_'),userId:id,account:'demo',kind:'reset',labelEn:'Demo balance reset by admin to $10,000',labelBn:'Admin ডেমো ব্যালেন্স $10,000-এ রিসেট করেছেন',amount:diff,balanceAfter:10000,at:Date.now()});
+  st.notifications.unshift(notify(id,'account','Demo balance reset','ডেমো ব্যালেন্স রিসেট','Admin reset your demo balance to $10,000.','Admin আপনার ডেমো ব্যালেন্স $10,000-এ রিসেট করেছেন।'));
+  saveState(id,st); audit('user demo balance reset',id); toast('Demo reset to $10,000 ✅'); renderUsers();
+}
+function loadPayments(){
+  const s=read('bdt_payment_settings_v1',{bkash:'',nagad:'',rocket:'',binanceQrUrl:'',binanceAddress:''});
+  $('payBkash').value=s.bkash||''; $('payNagad').value=s.nagad||''; $('payRocket').value=s.rocket||'';
+  $('payQr').value=s.binanceQrUrl||''; $('payAddr').value=s.binanceAddress||'';
+}
+function savePayments(){
+  write('bdt_payment_settings_v1',{bkash:$('payBkash').value.trim(),nagad:$('payNagad').value.trim(),rocket:$('payRocket').value.trim(),binanceQrUrl:$('payQr').value.trim(),binanceAddress:$('payAddr').value.trim()});
+  audit('payment destinations updated','numbers/QR saved'); toast('Payment destinations saved ✅');
+}
+function broadcast(){
+  const t=$('bcTitle').value.trim(), b=$('bcBody').value.trim();
+  if(!t && !b){ toast('Title or message লিখুন'); return; }
+  let n=0;
+  users().forEach(u=>{ const st=stateOf(u.id); st.notifications.unshift(notify(u.id,'system',t||b,t||b,b||t,b||t)); saveState(u.id,st); n++; });
+  audit('broadcast announcement sent', t.slice(0,40)+' -> '+n+' users'); toast('Broadcast sent to '+n+' users ✅');
+  $('bcTitle').value=''; $('bcBody').value='';
+}
+function renderMore(){
+  const m=localStorage.getItem('bdt_maintenance')==='1';
+  $('maintLabel').textContent = m?'Maintenance ON — trading paused for users':'Maintenance OFF';
+  $('maintSwitch').classList.toggle('on', m);
+  const adm=read('bdt_admin_settings_v1',{payoutReal:85,payoutOtc:85,maintenanceNote:''});
+  $('prRange').value=adm.payoutReal; $('prVal').textContent=adm.payoutReal+'%';
+  $('poRange').value=adm.payoutOtc; $('poVal').textContent=adm.payoutOtc+'%';
+  renderAudit();
+}
+function toggleMaint(){
+  const on=localStorage.getItem('bdt_maintenance')!=='1';
+  if(on) localStorage.setItem('bdt_maintenance','1'); else localStorage.removeItem('bdt_maintenance');
+  audit(on?'maintenance mode ON':'maintenance mode OFF','');
+  toast(on?'Maintenance ON':'Maintenance OFF'); renderMore();
+}
+function savePayouts(){
+  const pr=Number($('prRange').value), po=Number($('poRange').value);
+  write('bdt_admin_settings_v1',{payoutReal:pr,payoutOtc:po,maintenanceNote:(read('bdt_admin_settings_v1',{})||{}).maintenanceNote||''});
+  let n=0;
+  users().forEach(u=>{ const st=stateOf(u.id); st.payoutRateReal=pr; st.payoutRateOtc=po; saveState(u.id,st); n++; });
+  audit('payout rates updated','real '+pr+'% otc '+po+'% applied to '+n+' users');
+  toast('Payout rates saved ✅');
+}
+function renderAudit(){
+  const el=$('auditList'); if(!el) return;
+  const logs=read('bdt_audit_v1',[]);
+  el.innerHTML = logs.slice(0,15).map(l=>'<div style="padding:5px 0;border-bottom:1px solid var(--line)"><b style="color:var(--ink)">'+esc(l.action)+'</b> <span>'+esc(l.detail||'')+'</span><br><span style="color:var(--mut)">'+esc(l.actor)+' · '+new Date(l.at).toLocaleString('en-GB')+'</span></div>').join('') || 'No audit events yet.';
+}
+// login
+function tryLogin(){
+  const email=$('liEmail').value.trim().toLowerCase(), pass=$('liPass').value;
+  const u=users().find(x=>x.email===email && x.role==='admin' && !x.suspended);
+  const err=$('liErr');
+  if(!u || passwords()[u.id]!==demoHash(pass)){ err.style.display='block'; err.textContent='Wrong admin email or password.'; return; }
+  sessionStorage.setItem('bdt_admin_app', email);
+  audit('admin app login', email);
+  showApp();
+}
+function showApp(){
+  $('loginView').classList.add('hidden'); $('appView').classList.remove('hidden');
+  loadPayments(); renderHome();
+}
+$('liBtn').onclick=tryLogin;
+$('liPass').addEventListener('keydown',e=>{ if(e.key==='Enter') tryLogin(); });
+$('logoutBtn').onclick=()=>{ sessionStorage.removeItem('bdt_admin_app'); location.reload(); };
+if(sessionStorage.getItem('bdt_admin_app')) showApp(); else $('loginView').classList.remove('hidden');
+if('serviceWorker' in navigator){ window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{})); }
+</script>
+</body>
+</html>
