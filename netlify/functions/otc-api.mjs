@@ -1,6 +1,4 @@
-// BD TRADING â€” OTCFeed proxy (Netlify Function)
-// Browser calls /otc-api/v1/... -> redirect -> this function -> otcfeed.com
-// Key (env OTCFEED_API_KEY in Netlify UI) injected ONLY for candles/stream.
+// BD TRADING — OTCFeed proxy (Netlify Function)
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, OPTIONS',
@@ -12,8 +10,9 @@ export const handler = async (event) => {
   if (event.httpMethod === 'OPTIONS') {
     return { statusCode: 204, headers: CORS, body: '' };
   }
-  const rawPath = event.path.replace(/^\/.netlify\/functions\/otc-api/, '') || '/';
-  const path = rawPath.startsWith('/') ? rawPath : '/' + rawPath;
+  const rawPath = event.path || '/';
+  const v1Idx = rawPath.indexOf('/v1/');
+  const path = v1Idx >= 0 ? rawPath.slice(v1Idx) : rawPath;
   if (!ALLOWED.includes(path)) {
     return { statusCode: 404, headers: { ...CORS, 'Content-Type': 'application/json' }, body: JSON.stringify({ ok: false, error: 'Not found' }) };
   }
