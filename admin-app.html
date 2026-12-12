@@ -145,7 +145,16 @@
         <button class="btn btn-g" style="width:100%;margin-top:8px" onclick="savePayouts()">Save &amp; apply to all users</button>
         <p class="s" style="margin-top:6px">Settled trades কখনো বদলায় না — শুধু ভবিষ্যৎ trade-এ প্রযোজ্য।</p>
       </div>
-      <div class="card"><div class="h">Audit log</div><div id="auditList" class="s"></div></div>
+      <div class="card">
+      <div class="h">🎁 Promo codes</div>
+      <p class="s">Code বানিয়ে Notify চাপলে সব user-এর notification-এ যাবে। User deposit page-এ code বসালে, আপনি approve করলে bonus সহ জমা হবে। TRADEX (50%, প্রথম deposit) default-এ আছে।</p>
+      <input id="promoCodeIn" class="field" placeholder="Code (যেমন TRADEX)" style="text-transform:uppercase">
+      <div class="row"><span class="grow s">Bonus %</span><input id="promoPctIn" type="number" min="1" max="100" value="50" class="field num" style="width:100px;margin:0" inputmode="numeric"></div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin:8px 0"><input id="promoFirstOnly" type="checkbox" checked style="width:18px;height:18px;accent-color:#16c784"> শুধু প্রথম deposit-এ কাজ করবে</label>
+      <button class="btn btn-g" style="width:100%" onclick="createPromo()">Code তৈরি করুন</button>
+      <div id="promoList" style="margin-top:10px"></div>
+    </div>
+    <div class="card"><div class="h">Audit log</div><div id="auditList" class="s"></div></div>
     </section>
   </div>
   <nav class="tabs">
@@ -226,11 +235,13 @@ function renderApprovals(){
 function notify(uidv, kind, tEn, tBn, bEn, bBn){ return {id:uid('nt_'),userId:uidv,kind,titleEn:tEn,titleBn:tBn,bodyEn:bEn,bodyBn:bBn,at:Date.now(),read:false}; }
 function approveDep(userId, reqId){
   const st=stateOf(userId); const req=st.deposits.find(d=>d.id===reqId); if(!req||req.status!=='pending') return;
-  const balAfter=+(st.realBalance+req.amount).toFixed(2);
+  const bonus=+(req.bonusAmount||0);
+  const balAfter=+(st.realBalance+req.amount+bonus).toFixed(2);
   st.deposits=st.deposits.map(d=>d.id===reqId?{...d,status:'approved',processedAt:Date.now()}:d);
   st.realBalance=balAfter;
-  st.wallet.unshift({id:uid('tx_'),userId,account:'real',kind:'credit',labelEn:'Real deposit approved ('+req.method+')',labelBn:'Real ডিপোজিট অনুমোদিত ('+req.method+')',amount:req.amount,balanceAfter:balAfter,at:Date.now(),refTradeId:req.id});
-  st.notifications.unshift(notify(userId,'account','Deposit approved — real balance credited','ডিপোজিট অনুমোদিত — real balance-এ জমা হয়েছে','Your '+req.method+' deposit of $'+req.amount+' has been credited.','আপনার '+req.method+' deposit $'+req.amount+' real balance-এ জমা হয়েছে।'));
+  st.wallet.unshift({id:uid('tx_'),userId,account:'real',kind:'credit',labelEn:'Real deposit approved ('+req.method+')'+(bonus>0?' + $'+bonus+' promo bonus ('+req.promoCode+')':''),labelBn:'Real ডিপোজিট অনুমোদিত ('+req.method+')'+(bonus>0?' + $'+bonus+' promo bonus ('+req.promoCode+')':''),amount:req.amount+bonus,balanceAfter:balAfter,at:Date.now(),refTradeId:req.id});
+  st.notifications.unshift(notify(userId,'account','Deposit approved — real balance credited','ডিপোজিট অনুমোদিত — real balance-এ জমা হয়েছে','Your '+req.method+' deposit of $'+req.amount+' has been credited.'+(bonus>0?' Promo bonus $'+bonus+' ('+req.promoCode+') included.':''),'আপনার '+req.method+' deposit $'+req.amount+' real balance-এ জমা হয়েছে।'+(bonus>0?' Promo bonus $'+bonus+' ('+req.promoCode+') সহ।':'')));
+  if(req.promoCode) markPromoUsedA(req.promoCode,userId);
   saveState(userId,st); audit('deposit approved','$'+req.amount+' '+req.method); toast('Deposit approved ✅'); renderApprovals(); renderHome();
 }
 function rejectDep(userId, reqId){
@@ -296,6 +307,34 @@ function broadcast(){
   audit('broadcast announcement sent', t.slice(0,40)+' -> '+n+' users'); toast('Broadcast sent to '+n+' users ✅');
   $('bcTitle').value=''; $('bcBody').value='';
 }
+function loadPromosA(){ let l=read('bdt_promo_codes_v1',null); if(Array.isArray(l)&&l.length) return l; const seed=[{code:'TRADEX',percent:50,firstOnly:true,active:true,expiresAt:null,usedBy:[],createdAt:Date.now()}]; write('bdt_promo_codes_v1',seed); return seed; }
+function savePromosA(l){ write('bdt_promo_codes_v1',l); }
+function markPromoUsedA(code,userId){ if(!code) return; const l=loadPromosA(); const p=l.find(x=>x.code.toUpperCase()===String(code).trim().toUpperCase()); if(p&&!p.usedBy.includes(userId)){ p.usedBy.push(userId); savePromosA(l); } }
+function renderPromos(){
+  const list=loadPromosA();
+  $('promoList').innerHTML=list.map(p=>'<div class="row"><div class="grow"><b class="num">'+esc(p.code)+'</b> <span style="color:var(--grn);font-weight:800">+'+p.percent+'%</span><div class="s">'+(p.firstOnly?'শুধু প্রথম deposit':'সব deposit')+' · ব্যবহার করেছে '+p.usedBy.length+' জন'+(p.active?'':' · <span style="color:#ff8a94">বন্ধ</span>')+'</div></div><button class="btn btn-sm" onclick="notifyPromo(\''+esc(p.code)+'\')">Notify</button><button class="btn btn-sm" style="color:'+(p.active?'#ff8a94':'var(--grn)')+'" onclick="togglePromo(\''+esc(p.code)+'\')">'+(p.active?'বন্ধ':'চালু')+'</button><button class="btn btn-sm" style="color:#ff8a94" onclick="deletePromo(\''+esc(p.code)+'\')">মুছুন</button></div>').join('')||'<p class="s">কোনো promo code নেই।</p>';
+}
+function createPromo(){
+  const code=($('promoCodeIn').value||'').trim().toUpperCase();
+  const pct=Math.max(1,Math.min(100,parseInt($('promoPctIn').value,10)||0));
+  if(!code){ toast('Code লিখুন'); return; }
+  if(!pct){ toast('Percent দিন'); return; }
+  const l=loadPromosA();
+  if(l.some(p=>p.code.toUpperCase()===code)){ toast('এই code আগেই আছে'); return; }
+  l.push({code,percent:pct,firstOnly:$('promoFirstOnly').checked,active:true,expiresAt:null,usedBy:[],createdAt:Date.now()});
+  savePromosA(l); $('promoCodeIn').value='';
+  audit('promo code created', code+' '+pct+'%');
+  toast('Promo '+code+' তৈরি হয়েছে ✅'); renderPromos();
+}
+function togglePromo(code){ const l=loadPromosA(); const p=l.find(x=>x.code===code); if(p){ p.active=!p.active; savePromosA(l); renderPromos(); } }
+function deletePromo(code){ savePromosA(loadPromosA().filter(x=>x.code!==code)); renderPromos(); toast('মুছে ফেলা হয়েছে'); }
+function notifyPromo(code){
+  const l=loadPromosA(); const p=l.find(x=>x.code.toUpperCase()===String(code).toUpperCase()); if(!p) return;
+  let n=0;
+  users().forEach(u=>{ const st=stateOf(u.id); st.notifications.unshift(notify(u.id,'system','🎁 Promo code: '+p.code,'🎁 প্রোমো কোড: '+p.code,'Deposit with code '+p.code+' and get '+p.percent+'% bonus'+(p.firstOnly?' on your first deposit':'')+'!','কোড '+p.code+' দিয়ে deposit করলে '+p.percent+'% bonus'+(p.firstOnly?' (শুধু প্রথম deposit-এ)':'')+' পাবেন!')); saveState(u.id,st); n++; });
+  audit('promo code broadcast', p.code+' -> '+n+' users');
+  toast('Promo '+p.code+' '+n+' জনকে পাঠানো হয়েছে ✅');
+}
 function renderMore(){
   const m=localStorage.getItem('bdt_maintenance')==='1';
   $('maintLabel').textContent = m?'Maintenance ON — trading paused for users':'Maintenance OFF';
@@ -304,6 +343,7 @@ function renderMore(){
   $('prRange').value=adm.payoutReal; $('prVal').textContent=adm.payoutReal+'%';
   $('poRange').value=adm.payoutOtc; $('poVal').textContent=adm.payoutOtc+'%';
   renderAudit();
+  renderPromos();
 }
 function toggleMaint(){
   const on=localStorage.getItem('bdt_maintenance')!=='1';
