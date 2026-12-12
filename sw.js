@@ -1,6 +1,6 @@
 // BD Trading service worker — network-first with a light static cache.
 // API/proxy calls (/otc-api/) are never cached.
-const CACHE = 'bd-trading-v36';
+const CACHE = 'bd-trading-v37';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
