@@ -6,9 +6,10 @@
 <meta name="theme-color" content="#04070f" />
 <title>BD Admin</title>
 <link rel="manifest" href="/manifest-admin.webmanifest" />
-<link rel="icon" href="/icon-512.svg" />
+<link rel="icon" href="/icon-admin.svg" />
+<link rel="apple-touch-icon" href="/icon-admin.svg" />
 <style>
-  :root{--bg:#04070f;--panel:#0a1222;--panel2:#0e1830;--line:#1a2947;--ink:#eef3ff;--mut:#8fa3c4;--grn:#22c55e;--grn2:#16a34a;--red:#f0444f;--gold:#f5b942}
+  :root{--bg:#04070f;--panel:#0a1222;--panel2:#0e1830;--line:#1a2947;--ink:#eef3ff;--mut:#8fa3c4;--grn:#22c55e;--grn2:#16a34a;--red:#f0444f;--gold:#f5b942;--up:#16c784;--brand2:#22c55e;--panel3:#16233f}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding-bottom:76px}
   button{font-family:inherit;cursor:pointer}
@@ -66,6 +67,11 @@
     <p id="liErr" style="display:none;color:#ff8a94;font-size:13px;font-weight:700;margin:4px 0 8px"></p>
     <button id="liBtn" class="btn btn-g" style="width:100%;padding:12px">Login</button>
   </div>
+  <div class="card">
+    <div class="h">📱 Phone-এ Admin App install করুন</div>
+    <p class="s">Trading site থেকে আলাদা <b>BD Admin</b> app হিসেবে home screen-এ বসবে। Browser-এর ⋮ মেনু → <b>Add to Home screen / Install app</b> — অথবা নিচের বাটন:</p>
+    <button class="btn installBtn hidden" style="width:100%;margin-top:8px;color:var(--gold);border-color:#3a2f10">⬇ Install BD Admin App</button>
+  </div>
 </div>
 
 <div id="appView" class="hidden">
@@ -79,6 +85,7 @@
   <div class="wrap">
     <section id="tab-home">
       <div class="grid2" id="statGrid"></div>
+      <button class="btn installBtn hidden" style="width:100%;margin-bottom:12px;color:var(--gold);border-color:#3a2f10">⬇ Install BD Admin App (home screen)</button>
       <div class="card" id="pendingCard"></div>
       <div class="card">
         <div class="h">Quick actions</div>
@@ -344,6 +351,10 @@ $('liPass').addEventListener('keydown',e=>{ if(e.key==='Enter') tryLogin(); });
 $('logoutBtn').onclick=()=>{ sessionStorage.removeItem('bdt_admin_app'); location.reload(); };
 if(sessionStorage.getItem('bdt_admin_app')) showApp(); else $('loginView').classList.remove('hidden');
 if('serviceWorker' in navigator){ window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{})); }
+// Separate installable BD Admin PWA (own manifest + icon, start_url=/admin-app.html)
+let deferredInstall=null;
+window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferredInstall=e; document.querySelectorAll('.installBtn').forEach(b=>b.classList.remove('hidden')); });
+document.querySelectorAll('.installBtn').forEach(b=>b.addEventListener('click',()=>{ if(deferredInstall){ deferredInstall.prompt(); deferredInstall=null; document.querySelectorAll('.installBtn').forEach(x=>x.classList.add('hidden')); } else { toast('Browser ⋮ menu → Add to Home screen'); } }));
 </script>
 </body>
 </html>

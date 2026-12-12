@@ -26,6 +26,6 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
       })
-      .catch(() => caches.match(event.request).then((hit) => hit || caches.match('/index.html'))),
+      .catch(() => caches.match(event.request).then((hit) => hit || caches.match(url.pathname === '/admin-app.html' ? '/admin-app.html' : '/index.html'))),
   );
 });
