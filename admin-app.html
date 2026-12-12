@@ -242,6 +242,7 @@ function approveDep(userId, reqId){
   st.wallet.unshift({id:uid('tx_'),userId,account:'real',kind:'credit',labelEn:'Real deposit approved ('+req.method+')'+(bonus>0?' + $'+bonus+' promo bonus ('+req.promoCode+')':''),labelBn:'Real ডিপোজিট অনুমোদিত ('+req.method+')'+(bonus>0?' + $'+bonus+' promo bonus ('+req.promoCode+')':''),amount:req.amount+bonus,balanceAfter:balAfter,at:Date.now(),refTradeId:req.id});
   st.notifications.unshift(notify(userId,'account','Deposit approved — real balance credited','ডিপোজিট অনুমোদিত — real balance-এ জমা হয়েছে','Your '+req.method+' deposit of $'+req.amount+' has been credited.'+(bonus>0?' Promo bonus $'+bonus+' ('+req.promoCode+') included.':''),'আপনার '+req.method+' deposit $'+req.amount+' real balance-এ জমা হয়েছে।'+(bonus>0?' Promo bonus $'+bonus+' ('+req.promoCode+') সহ।':'')));
   if(req.promoCode) markPromoUsedA(req.promoCode,userId);
+  if(bonus>0) st.bonusReceived=+(((st.bonusReceived||0)+bonus).toFixed(2));
   saveState(userId,st); audit('deposit approved','$'+req.amount+' '+req.method); toast('Deposit approved ✅'); renderApprovals(); renderHome();
 }
 function rejectDep(userId, reqId){
