@@ -280,7 +280,7 @@ function resetDemo(id){
   saveState(id,st); audit('user demo balance reset',id); toast('Demo reset to $10,000 ✅'); renderUsers();
 }
 function loadPayments(){
-  const s=read('bdt_payment_settings_v1',{bkash:'',nagad:'',rocket:'',binanceQrUrl:'/binance-qr.png',binanceAddress:'778262645'});
+  const s=read('bdt_payment_settings_v1',{bkash:'01775292802',nagad:'01775292802',rocket:'01775292802',binanceQrUrl:'/binance-qr.png',binanceAddress:'778262645'});
   $('payBkash').value=s.bkash||''; $('payNagad').value=s.nagad||''; $('payRocket').value=s.rocket||'';
   $('payQr').value=s.binanceQrUrl||''; $('payAddr').value=s.binanceAddress||'';
 }
