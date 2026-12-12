@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bd-trading",
+  "main": "proxy-worker.js",
+  "compatibility_date": "2025-01-01",
+  "assets": {
+    "directory": "./dist-single",
+    "binding": "ASSETS",
+    "run_worker_first": ["/otc-api/*"]
+  }
+}
