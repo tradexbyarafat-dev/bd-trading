@@ -260,7 +260,7 @@ function renderUsers(){
     const initials=(u.fullName||'U').split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase();
     return '<div class="row"><div class="avatar" style="background:'+esc(u.avatarColor||'#2f7bff')+'">'+esc(initials)+'</div>' +
       '<div class="grow"><b>'+esc(u.fullName)+'</b> '+(u.role==='admin'?'<span class="pill" style="background:#3a2f10;color:var(--gold)">ADMIN</span>':'')+(u.suspended?' <span class="pill" style="background:#3a1518;color:#ff8a94">SUSPENDED</span>':'')+
-      '<div class="s">'+esc(u.email)+'<br>Demo '+money(st.balance)+' · Real '+money(st.realBalance)+' · '+st.trades.length+' trades</div></div>' +
+      '<div class="s">'+esc(u.email)+'<br>UID <span class="num">'+esc(u.uid8||'—')+'</span> · '+(u.emailVerified?'✓ Verified':'<span style="color:var(--gold)">Unverified</span>')+'<br>Demo '+money(st.balance)+' · Real '+money(st.realBalance)+' · '+st.trades.length+' trades</div></div>' +
       '<button class="btn btn-sm" onclick="toggleSuspend(\''+u.id+'\')" style="color:'+(u.suspended?'var(--up)':'#ff8a94')+'">'+(u.suspended?'Activate':'Suspend')+'</button>' +
       '<button class="btn btn-sm" style="color:var(--gold)" onclick="resetDemo(\''+u.id+'\')">$10k Reset</button></div>';
   }).join('') || '<p class="s">No users yet.</p>';
@@ -325,9 +325,11 @@ function renderAudit(){
   el.innerHTML = logs.slice(0,15).map(l=>'<div style="padding:5px 0;border-bottom:1px solid var(--line)"><b style="color:var(--ink)">'+esc(l.action)+'</b> <span>'+esc(l.detail||'')+'</span><br><span style="color:var(--mut)">'+esc(l.actor)+' · '+new Date(l.at).toLocaleString('en-GB')+'</span></div>').join('') || 'No audit events yet.';
 }
 // login
+function genUid8(list){ let id; do{ id=String(10000000+Math.floor(Math.random()*90000000)); }while(list.some(u=>u.uid8===id)); return id; }
 function ensureSeed(){
   let us=users(), pw=passwords(); let changed=false;
-  const mk=(email,name,role,password)=>{ const id='usr_'+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4); pw[id]=demoHash(password); return {id,fullName:name,email,role,avatarColor:'#2f7bff',createdAt:Date.now()-1209600000,language:'en',theme:'dark',timezone:'Asia/Dhaka',currency:'USD',emailVerified:role==='admin'}; };
+  us.forEach(u=>{ if(!u.uid8 || !/^\d{8}$/.test(u.uid8) || us.filter(x=>x.uid8===u.uid8).length>1){ u.uid8=genUid8(us.filter(x=>x!==u)); changed=true; } });
+  const mk=(email,name,role,password)=>{ const id='usr_'+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4); pw[id]=demoHash(password); return {id,fullName:name,email,role,avatarColor:'#2f7bff',createdAt:Date.now()-1209600000,language:'en',theme:'dark',timezone:'Asia/Dhaka',currency:'USD',emailVerified:role==='admin'||email==='demo@bdtrading.demo',uid8:genUid8(us)}; };
   if(!us.find(u=>u.email==='admin@bdtrading.demo')){ us.push(mk('admin@bdtrading.demo','BD Trading Admin','admin','admin1234')); changed=true; }
   if(!us.find(u=>u.email==='demo@bdtrading.demo')){ us.push(mk('demo@bdtrading.demo','Demo Trader','user','demo1234')); changed=true; }
   if(changed){ write('bdt_users_v1',us); write('bdt_passwords_v1',pw); }
