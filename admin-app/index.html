@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#04070f" />
 <title>BD Admin</title>
-<link rel="manifest" href="/manifest-admin.webmanifest" />
+<!-- No PWA manifest on purpose: Android refuses two installable PWAs whose scopes overlap on one origin (they merge into one icon). BD Admin lives as a separate home-screen shortcut instead. -->
 <link rel="icon" href="/icon-admin.svg" />
 <link rel="apple-touch-icon" href="/icon-admin.svg" />
 <style>
@@ -70,7 +70,7 @@
   <div class="card">
     <div class="h">📱 Phone-এ Admin App install করুন</div>
     <p class="s">Trading site থেকে আলাদা <b>BD Admin</b> app হিসেবে home screen-এ বসবে। Browser-এর ⋮ মেনু → <b>Add to Home screen / Install app</b> — অথবা নিচের বাটন:</p>
-    <button class="btn installBtn hidden" style="width:100%;margin-top:8px;color:var(--gold);border-color:#3a2f10">⬇ Install BD Admin App</button>
+    <button class="btn installBtn" style="width:100%;margin-top:8px;color:var(--gold);border-color:#3a2f10">📱 Home Screen-এ BD Admin রাখুন</button>
   </div>
 </div>
 
@@ -85,7 +85,7 @@
   <div class="wrap">
     <section id="tab-home">
       <div class="grid2" id="statGrid"></div>
-      <button class="btn installBtn hidden" style="width:100%;margin-bottom:12px;color:var(--gold);border-color:#3a2f10">⬇ Install BD Admin App (home screen)</button>
+      <button class="btn installBtn" style="width:100%;margin-bottom:12px;color:var(--gold);border-color:#3a2f10">📱 Home Screen-এ BD Admin রাখুন</button>
       <div class="card" id="pendingCard"></div>
       <div class="card">
         <div class="h">Quick actions</div>
@@ -174,7 +174,7 @@ const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 const uid = p => p + Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-4);
 function demoHash(s){ let h=5381; for(let i=0;i<s.length;i++) h=((h<<5)+h+s.charCodeAt(i))>>>0; return 'h'+h.toString(36); }
 function toast(msg){ const t=$('toast'); t.textContent=msg; t.style.display='block'; setTimeout(()=>t.style.display='none',2200); }
-function audit(action, detail){ const a=read('bdt_audit_v1',[]); a.unshift({id:uid('log_'),actor:sessionStorage.getItem('bdt_admin_app')||'admin',action,detail:detail||'',at:Date.now()}); write('bdt_audit_v1', a.slice(0,400)); }
+function audit(action, detail){ const a=read('bdt_audit_v1',[]); a.unshift({id:uid('log_'),actor:localStorage.getItem('bdt_admin_app')||'admin',action,detail:detail||'',at:Date.now()}); write('bdt_audit_v1', a.slice(0,400)); }
 function users(){ return read('bdt_users_v1',[]); }
 function passwords(){ return read('bdt_passwords_v1',{}); }
 function stateOf(id){ const d={balance:10000,realBalance:0,startingBalance:10000,trades:[],wallet:[],positions:[],deposits:[],withdrawals:[],watchlist:[],notifications:[],tickets:[],payoutRateReal:85,payoutRateOtc:85,notifPrefs:{trade:true,security:true,system:true,account:true}}; const s=read('bdt_state_'+id,null); return s? Object.assign({},d,s) : d; }
@@ -278,7 +278,7 @@ function renderUsers(){
   }).join('') || '<p class="s">No users yet.</p>';
 }
 function toggleSuspend(id){
-  const me=sessionStorage.getItem('bdt_admin_app');
+  const me=localStorage.getItem('bdt_admin_app');
   const list=users(); const u=list.find(x=>x.id===id); if(!u||u.email===me) return;
   u.suspended=!u.suspended; write('bdt_users_v1',list);
   audit(u.suspended?'account suspended':'account activated', u.email);
@@ -381,7 +381,7 @@ function tryLogin(){
   const u=users().find(x=>x.email===email && x.role==='admin' && !x.suspended);
   const err=$('liErr');
   if(!u || passwords()[u.id]!==demoHash(pass)){ err.style.display='block'; err.textContent='Wrong admin email or password.'; return; }
-  sessionStorage.setItem('bdt_admin_app', email);
+  localStorage.setItem('bdt_admin_app', email);
   audit('admin app login', email);
   showApp();
 }
@@ -391,13 +391,13 @@ function showApp(){
 }
 $('liBtn').onclick=tryLogin;
 $('liPass').addEventListener('keydown',e=>{ if(e.key==='Enter') tryLogin(); });
-$('logoutBtn').onclick=()=>{ sessionStorage.removeItem('bdt_admin_app'); location.reload(); };
-if(sessionStorage.getItem('bdt_admin_app')) showApp(); else $('loginView').classList.remove('hidden');
-if('serviceWorker' in navigator){ window.addEventListener('load',()=>navigator.serviceWorker.register('/admin-app/sw.js').catch(()=>{})); }
-// Separate installable BD Admin PWA (own manifest + icon, start_url=/admin-app.html)
-let deferredInstall=null;
-window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferredInstall=e; document.querySelectorAll('.installBtn').forEach(b=>b.classList.remove('hidden')); });
-document.querySelectorAll('.installBtn').forEach(b=>b.addEventListener('click',()=>{ if(deferredInstall){ deferredInstall.prompt(); deferredInstall=null; document.querySelectorAll('.installBtn').forEach(x=>x.classList.add('hidden')); } else { toast('Browser ⋮ menu → Add to Home screen'); } }));
+$('logoutBtn').onclick=()=>{ localStorage.removeItem('bdt_admin_app'); location.reload(); };
+if(localStorage.getItem('bdt_admin_app')) showApp(); else $('loginView').classList.remove('hidden');
+// BD Admin is a separate HOME-SCREEN SHORTCUT (not a second PWA): Android merges two
+// installable PWAs whose scopes overlap on one origin, but shortcuts always stay separate icons.
+// Clean up any previously-registered admin service worker so nothing merges them.
+if('serviceWorker' in navigator){ navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>{ if(r.scope.includes('/admin-app/')) r.unregister().catch(()=>{}); })).catch(()=>{}); }
+document.querySelectorAll('.installBtn').forEach(b=>b.addEventListener('click',()=>{ toast('Browser ⋮ মেনু → "Add to Home screen" → নাম BD Admin রেখে Add করুন'); }));
 </script>
 </body>
 </html>
