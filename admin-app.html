@@ -393,7 +393,7 @@ $('liBtn').onclick=tryLogin;
 $('liPass').addEventListener('keydown',e=>{ if(e.key==='Enter') tryLogin(); });
 $('logoutBtn').onclick=()=>{ sessionStorage.removeItem('bdt_admin_app'); location.reload(); };
 if(sessionStorage.getItem('bdt_admin_app')) showApp(); else $('loginView').classList.remove('hidden');
-if('serviceWorker' in navigator){ window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{})); }
+if('serviceWorker' in navigator){ window.addEventListener('load',()=>navigator.serviceWorker.register('/admin-app/sw.js').catch(()=>{})); }
 // Separate installable BD Admin PWA (own manifest + icon, start_url=/admin-app.html)
 let deferredInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferredInstall=e; document.querySelectorAll('.installBtn').forEach(b=>b.classList.remove('hidden')); });
