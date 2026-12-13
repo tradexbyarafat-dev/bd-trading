@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#04070f" />
 <title>BD Admin</title>
-<!-- No PWA manifest on purpose: Android refuses two installable PWAs whose scopes overlap on one origin (they merge into one icon). BD Admin lives as a separate home-screen shortcut instead. -->
+<link rel="manifest" href="/manifest-admin.webmanifest" />
 <link rel="icon" href="/icon-admin.svg" />
 <link rel="apple-touch-icon" href="/icon-admin.svg" />
 <style>
@@ -70,7 +70,7 @@
   <div class="card">
     <div class="h">📱 Phone-এ Admin App install করুন</div>
     <p class="s">Trading site থেকে আলাদা <b>BD Admin</b> app হিসেবে home screen-এ বসবে। Browser-এর ⋮ মেনু → <b>Add to Home screen / Install app</b> — অথবা নিচের বাটন:</p>
-    <button class="btn installBtn" style="width:100%;margin-top:8px;color:var(--gold);border-color:#3a2f10">📱 Home Screen-এ BD Admin রাখুন</button>
+    <button class="btn installBtn hidden" style="width:100%;margin-top:8px;color:var(--gold);border-color:#3a2f10">⬇ Install BD Admin App</button>
   </div>
 </div>
 
@@ -85,7 +85,7 @@
   <div class="wrap">
     <section id="tab-home">
       <div class="grid2" id="statGrid"></div>
-      <button class="btn installBtn" style="width:100%;margin-bottom:12px;color:var(--gold);border-color:#3a2f10">📱 Home Screen-এ BD Admin রাখুন</button>
+      <button class="btn installBtn hidden" style="width:100%;margin-bottom:12px;color:var(--gold);border-color:#3a2f10">⬇ Install BD Admin App (home screen)</button>
       <div class="card" id="pendingCard"></div>
       <div class="card">
         <div class="h">Quick actions</div>
@@ -393,11 +393,12 @@ $('liBtn').onclick=tryLogin;
 $('liPass').addEventListener('keydown',e=>{ if(e.key==='Enter') tryLogin(); });
 $('logoutBtn').onclick=()=>{ localStorage.removeItem('bdt_admin_app'); location.reload(); };
 if(localStorage.getItem('bdt_admin_app')) showApp(); else $('loginView').classList.remove('hidden');
-// BD Admin is a separate HOME-SCREEN SHORTCUT (not a second PWA): Android merges two
-// installable PWAs whose scopes overlap on one origin, but shortcuts always stay separate icons.
-// Clean up any previously-registered admin service worker so nothing merges them.
-if('serviceWorker' in navigator){ navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>{ if(r.scope.includes('/admin-app/')) r.unregister().catch(()=>{}); })).catch(()=>{}); }
-document.querySelectorAll('.installBtn').forEach(b=>b.addEventListener('click',()=>{ toast('Browser ⋮ মেনু → "Add to Home screen" → নাম BD Admin রেখে Add করুন'); }));
+// BD Admin is its own installable PWA with scope /admin-app/ — disjoint from the user app's
+// /app/ scope, so Android keeps BD Admin and BD Trading as two separate standalone apps.
+if('serviceWorker' in navigator){ window.addEventListener('load',()=>navigator.serviceWorker.register('/admin-app/sw.js').catch(()=>{})); }
+let deferredInstall=null;
+window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferredInstall=e; document.querySelectorAll('.installBtn').forEach(b=>b.classList.remove('hidden')); });
+document.querySelectorAll('.installBtn').forEach(b=>b.addEventListener('click',()=>{ if(deferredInstall){ deferredInstall.prompt(); deferredInstall=null; document.querySelectorAll('.installBtn').forEach(x=>x.classList.add('hidden')); } else { toast('Browser ⋮ মেনু → "Install app" অথবা "Add to Home screen" tap করুন'); } }));
 </script>
 </body>
 </html>

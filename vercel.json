@@ -2,6 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     { "source": "/otc-api/:path*", "destination": "/api/otc?path=:path*" },
-    { "source": "/((?!api/|admin-app/).*)", "destination": "/index.html" }
+    { "source": "/((?!api/|admin-app/|app/).*)", "destination": "/index.html" }
   ]
 }
