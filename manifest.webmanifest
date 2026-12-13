@@ -1,8 +1,9 @@
 {
-  "name": "BD Trading Admin",
-  "short_name": "BD Admin",
-  "description": "BD TRADING admin panel — control users, payments, markets and site settings.",
-  "start_url": "/admin",
+  "name": "BD Trading",
+  "short_name": "BD Trading",
+  "description": "BD TRADING — demo & real trading, live charts, OTC markets, bKash/Nagad/Rocket/Binance deposits.",
+  "id": "/",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",

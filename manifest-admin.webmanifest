@@ -2,6 +2,7 @@
   "name": "BD Trading Admin",
   "short_name": "BD Admin",
   "description": "BD TRADING admin panel — control users, payments, markets and site settings.",
+  "id": "/admin-app.html",
   "start_url": "/admin-app.html",
   "scope": "/",
   "display": "standalone",
